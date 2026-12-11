@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>設備停止記録 入力ツール（Mg・IM全4ライン対応）</title>
+<style>
+  :root {
+    --navy: #1E3A5F;
+    --navy-light: #2C5282;
+    --bg: #F1F5F9;
+    --card: #FFFFFF;
+    --text: #1A202C;
+    --muted: #64748B;
+    --border: #CBD5E1;
+    --input-bg: #F8FAFC;
+    --mg-color: #0D9488;
+    --mg-bg: #CCFBF1;
+    --im-color: #2563EB;
+    --im-bg: #DBEAFE;
+    --warn: #D97706;
+    --warn-bg: #FEF3C7;
+    --danger: #DC2626;
+    --danger-bg: #FEE2E2;
+    --success: #16A34A;
+    --success-bg: #DCFCE7;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "BIZ UDPゴシック", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: #fff;
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+
+  .header-inner {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  header .subtitle {
+    font-size: 11px;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+
+  .help-btn {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  /* タブナビゲーション */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .tab-btn {
+    background: #E2E8F0;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #475569;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+
+  .tab-btn.active {
+    background: var(--navy);
+    color: #fff;
+    box-shadow: 0 2px 4px rgba(30, 58, 95, 0.25);
+  }
+
+  .badge-count {
+    background: #EF4444;
+    color: #fff;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  .tab-btn.active .badge-count {
+    background: #F59E0B;
+    color: #1E293B;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin-bottom: 14px;
+    border: 1px solid #E2E8F0;
+  }
+
+  .edit-banner {
+    background: var(--warn-bg);
+    border: 1px solid #F59E0B;
+    color: #92400E;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .form-group {
+    margin-bottom: 15px;
+  }
+
+  .form-group:last-child {
+    margin-bottom: 0;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+
+  .req {
+    background: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  .col-tag {
+    background: #E2E8F0;
+    color: #475569;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="time"],
+  select,
+  textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 16px; /* iOSズーム防止 */
+    font-family: inherit;
+    color: var(--text);
+    background-color: var(--input-bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    outline: none;
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--navy-light);
+    background-color: #fff;
+  }
+
+  textarea {
+    min-height: 82px;
+    resize: vertical;
+  }
+
+  /* ライン選択グリッド */
+  .line-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .line-btn {
+    min-height: 46px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.12s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .line-btn[data-group="Mg"].selected {
+    border-color: var(--mg-color);
+    background: var(--mg-bg);
+    color: #115E59;
+  }
+
+  .line-btn[data-group="IM"].selected {
+    border-color: var(--im-color);
+    background: var(--im-bg);
+    color: #1E40AF;
+  }
+
+  /* クイック日付・時刻ボタン */
+  .inline-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .chip-btn {
+    background: #E2E8F0;
+    border: none;
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 700;
+    color: #334155;
+    cursor: pointer;
+  }
+
+  .chip-btn:active {
+    background: #CBD5E1;
+  }
+
+  .hint-box {
+    font-size: 11.5px;
+    color: var(--muted);
+    background: #F8FAFC;
+    border-left: 3px solid #94A3B8;
+    padding: 5px 8px;
+    margin-top: 6px;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* 時刻グリッド */
+  .time-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .duration-display {
+    margin-top: 8px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .duration-val {
+    font-size: 18px;
+    color: #1D4ED8;
+  }
+
+  /* アクションボタン */
+  .btn-primary {
+    width: 100%;
+    min-height: 50px;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(30, 58, 95, 0.25);
+    margin-top: 6px;
+  }
+
+  .btn-primary:active {
+    transform: translateY(1px);
+  }
+
+  .btn-secondary {
+    width: 100%;
+    min-height: 44px;
+    background: #fff;
+    color: var(--navy);
+    border: 1.5px solid var(--navy);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .btn-success {
+    width: 100%;
+    min-height: 48px;
+    background: var(--success);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(22, 163, 74, 0.25);
+  }
+
+  .btn-danger-outline {
+    background: #fff;
+    color: var(--danger);
+    border: 1px solid #FCA5A5;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  /* サマリーバー */
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat-box {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .stat-num {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-top: 2px;
+  }
+
+  /* 記録カード一覧 */
+  .log-item {
+    background: #fff;
+    border: 1px solid #E2E8F0;
+    border-left: 5px solid var(--navy);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  }
+
+  .log-item.mg {
+    border-left-color: var(--mg-color);
+  }
+
+  .log-item.im {
+    border-left-color: var(--im-color);
+  }
+
+  .log-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .log-meta {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .status-pill.unexported {
+    background: var(--warn-bg);
+    color: #92400E;
+  }
+
+  .status-pill.exported {
+    background: var(--success-bg);
+    color: #166534;
+  }
+
+  .log-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .log-factor {
+    display: inline-block;
+    font-size: 11.5px;
+    background: #F1F5F9;
+    color: #334155;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .log-desc {
+    font-size: 13px;
+    color: #1E293B;
+    background: #F8FAFC;
+    padding: 8px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .log-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .log-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    color: #334155;
+  }
+
+  .mini-btn.del {
+    color: var(--danger);
+    border-color: #FECACA;
+  }
+
+  /* トースト通知 */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1E293B;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    z-index: 999;
+    transition: transform 0.25s ease;
+    max-width: 90%;
+    text-align: center;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* モーダル */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 500;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 540px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 18px;
+  }
+
+  .modal-box h2 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    color: var(--navy);
+  }
+
+  .modal-box ol {
+    padding-left: 20px;
+    font-size: 13px;
+    margin: 8px 0 14px 0;
+  }
+
+  .modal-box li {
+    margin-bottom: 6px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>設備停止記録 入力ツール</h1>
+      <div class="subtitle">Mg1・Mg2・IM1・IM2 全4ライン対応（端末内保存・CSV出力）</div>
+    </div>
+    <button type="button" class="help-btn" onclick="toggleHelp(true)">運用手順</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- タブ切り替え -->
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tab-input" onclick="switchTab('input')">
+      ＋ 停止記録を入力
+    </button>
+    <button type="button" class="tab-btn" id="tab-list" onclick="switchTab('list')">
+      保存履歴・CSV出力 <span class="badge-count" id="unexported-badge">0</span>
+    </button>
+  </div>
+
+  <!-- ==================== 入力フォーム画面 ==================== -->
+  <div id="view-input">
+    <div class="edit-banner" id="edit-banner">
+      <span>※ 保存済みデータの編集中です</span>
+      <button type="button" class="mini-btn" onclick="cancelEdit()">新規入力に戻る</button>
+    </div>
+
+    <div class="card">
+      <form id="stop-form" onsubmit="handleSave(event)">
+        <input type="hidden" id="edit-id" value="">
+
+        <!-- 記録者 -->
+        <div class="form-group">
+          <label for="recorder">
+            記録者（作業者名） <span class="req">必須</span>
+            <span class="col-tag">CSV 9列目</span>
+          </label>
+          <input type="text" id="recorder" list="recorder-history" placeholder="例：佐藤" required autocomplete="name">
+          <datalist id="recorder-history"></datalist>
+          <div class="hint-box">※ 一度入力した記録者名は次回以降も自動保持されます。</div>
+        </div>
+
+        <!-- 発生日 -->
+        <div class="form-group">
+          <label for="occur-date">
+            発生日 <span class="req">必須</span>
+            <span class="col-tag">Excel B列</span>
+          </label>
+          <div class="inline-row">
+            <input type="date" id="occur-date" required>
+          </div>
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" onclick="setDateOffset(0)">今日</button>
+            <button type="button" class="chip-btn" onclick="setDateOffset(-1)">昨日</button>
+          </div>
+        </div>
+
+        <!-- ライン名 -->
+        <div class="form-group">
+          <label>
+            ライン名 <span class="req">必須</span>
+            <span class="col-tag">Excel C列</span>
+          </label>
+          <div class="line-grid" id="line-grid">
+            <button type="button" class="line-btn" data-line="Mg1号機" data-group="Mg" onclick="selectLine('Mg1号機')">Mg1号機</button>
+            <button type="button" class="line-btn" data-line="Mg2号機" data-group="Mg" onclick="selectLine('Mg2号機')">Mg2号機</button>
+            <button type="button" class="line-btn" data-line="IM1号機" data-group="IM" onclick="selectLine('IM1号機')">IM1号機</button>
+            <button type="button" class="line-btn" data-line="IM2号機" data-group="IM" onclick="selectLine('IM2号機')">IM2号機</button>
+          </div>
+          <input type="hidden" id="line-name" required>
+        </div>
+
+        <!-- 設備（ユニット）名 -->
+        <div class="form-group">
+          <label for="equip-name">
+            設備（ユニット）名 <span class="req">必須</span>
+            <span class="col-tag">Excel D列</span>
+          </label>
+          <select id="equip-name" required onchange="updateEquipHint()">
+            <option value="">先に上の「ライン名」を選択してください</option>
+          </select>
+          <div class="hint-box" id="equip-hint">ラインを選択すると該当設備（Mg系13種 / IM系9種）が表示されます。</div>
+        </div>
+
+        <!-- 停止要因区分 -->
+        <div class="form-group">
+          <label for="factor-name">
+            停止要因区分 <span class="req">必須</span>
+            <span class="col-tag">Excel E列</span>
+          </label>
+          <select id="factor-name" required onchange="updateFactorHint()">
+            <option value="">選択してください</option>
+          </select>
+          <div class="hint-box" id="factor-hint">要因区分を選択すると記録基準の目安が表示されます。</div>
+        </div>
+
+        <!-- 開始時刻・復旧時刻 -->
+        <div class="form-group">
+          <label>
+            開始時刻 ・ 復旧時刻 <span class="req">必須</span>
+            <span class="col-tag">Excel F〜H列</span>
+          </label>
+          <div class="time-grid">
+            <div>
+              <div style="font-size:11px; color:#475569; font-weight:700; margin-bottom:3px;">開始時刻（F列）</div>
+              <input type="time" id="start-time" required onchange="calcDuration()">
+            </div>
+            <div>
+              <div style="font-size:11px; color:#475569; font-weight:700; margin-bottom:3px;">復旧時刻（G列）</div>
+              <input type="time" id="end-time" required onchange="calcDuration()">
+            </div>
+          </div>
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" onclick="setNowTime('start-time')">開始に現在時刻</button>
+            <button type="button" class="chip-btn" onclick="setNowTime('end-time')">復旧に現在時刻</button>
+          </div>
+          <div class="duration-display">
+            <span>停止時間（H列 自動計算）</span>
+            <span class="duration-val" id="duration-text">0 分</span>
+          </div>
+        </div>
+
+        <!-- 停止内容（現象・アラーム） -->
+        <div class="form-group">
+          <label for="stop-desc">
+            停止内容（現象・アラーム） <span class="req">必須</span>
+            <span class="col-tag">Excel I列</span>
+          </label>
+          <textarea id="stop-desc" placeholder="発生した現象やアラーム番号・内容を記入してください" required></textarea>
+          <div class="quick-chips">
+            <button type="button" class="chip-btn" onclick="appendDesc('アラーム停止（AL-）')">＋アラーム停止</button>
+            <button type="button" class="chip-btn" onclick="appendDesc('ワーク詰まり・引っかかり')">＋ワーク詰まり</button>
+            <button type="button" class="chip-btn" onclick="appendDesc('センサ未検知停止')">＋センサ未検知</button>
+            <button type="button" class="chip-btn" onclick="appendDesc('吸着・チャックミス')">＋吸着ミス</button>
+            <button type="button" class="chip-btn" onclick="appendDesc('清掃・リセット復旧')">＋リセット復旧</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submit-btn">この内容で端末に保存する</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 保存履歴・CSV出力画面 ==================== -->
+  <div id="view-list" class="hidden">
+    <div class="summary-strip">
+      <div class="stat-box">
+        <div class="stat-label">端末内保存件数</div>
+        <div class="stat-num" id="stat-total-cnt">0件</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">未CSV出力</div>
+        <div class="stat-num" id="stat-unexp-cnt" style="color:#D97706;">0件</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">合計停止時間</div>
+        <div class="stat-num" id="stat-total-min">0分</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:13px; font-weight:700; color:var(--navy); margin-bottom:8px;">
+        ③ CSV書き出し・集約メール送信
+      </div>
+      <div style="display:grid; gap:8px;">
+        <button type="button" class="btn-success" onclick="exportCSV(true)">
+          未出力データのみ CSV書き出し（推奨）
+        </button>
+        <button type="button" class="btn-secondary" onclick="exportCSV(false)">
+          保存中の全データを CSV書き出し
+        </button>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <button type="button" class="mini-btn" style="min-height:40px;" onclick="copyCSVToClipboard()">
+            CSVテキストをコピー
+          </button>
+          <button type="button" class="mini-btn" style="min-height:40px;" onclick="openMailApp()">
+            メール作成画面を開く
+          </button>
+        </div>
+      </div>
+      <div class="hint-box" style="margin-top:10px;">
+        ※ CSVはExcelで文字化けしない「UTF-8（BOM付き）」で出力されます。出力後、メールに添付して集約担当者へ送信してください。
+      </div>
+    </div>
+
+    <!-- フィルタ＆整理ボタン -->
+    <div class="card" style="padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <select id="filter-line" style="min-height:38px; font-size:13px; width:auto; flex:1;" onchange="renderList()">
+          <option value="ALL">全ライン表示</option>
+          <option value="Mg1号機">Mg1号機のみ</option>
+          <option value="Mg2号機">Mg2号機のみ</option>
+          <option value="IM1号機">IM1号機のみ</option>
+          <option value="IM2号機">IM2号機のみ</option>
+        </select>
+        <button type="button" class="btn-danger-outline" onclick="deleteExported()">出力済みを削除</button>
+        <button type="button" class="btn-danger-outline" onclick="deleteAll()">全件削除</button>
+      </div>
+    </div>
+
+    <div id="log-list-container"></div>
+  </div>
+</div>
+
+<!-- 運用手順モーダル -->
+<div class="modal-backdrop" id="help-modal" onclick="if(event.target===this) toggleHelp(false)">
+  <div class="modal-box">
+    <h2>スマホ入力 → Excel転記の運用手順</h2>
+    <ol>
+      <li><strong>現場で入力・保存：</strong>「停止記録を入力」タブから、発生日・ライン・設備・要因・時刻・停止内容・記録者を入力して保存します（データはスマホのブラウザ内に安全に保存されます）。</li>
+      <li><strong>CSV書き出し：</strong>終業時などに「保存履歴・CSV出力」タブから<strong>「未出力データのみ CSV書き出し」</strong>をタップします。</li>
+      <li><strong>メールで集約：</strong>ダウンロードされたCSVファイル（<code>設備停止記録_YYYYMMDD_〇〇.csv</code>）をメールに添付して担当者へ送信します。</li>
+      <li><strong>Excelへ転記（B〜I列）：</strong>集約担当者はCSVを開き、1〜8列目（発生日〜停止内容）をコピーして、Excel帳票の「設備停止記録」シートの空き行（<strong>B列〜I列</strong>）へ<strong>「値のみ貼り付け」</strong>します。</li>
+      <li><strong>原因・対策の記入（J列以降）：</strong>9列目の「記録者」を必要に応じてM列（対応者）へ転記し、J列（原因）〜N列（対策状況）をExcel上で直接記入します。</li>
+    </ol>
+    <div class="hint-box" style="margin-bottom:14px;">
+      ※ ブラウザの「履歴・Webサイトデータの削除」を行うと端末内の保存データも消去されるため、日次でCSV出力・メール送信を行ってください。
+    </div>
+    <button type="button" class="btn-primary" style="min-height:42px;" onclick="toggleHelp(false)">閉じる</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ============================================================================
+  // マスタ定義（Excel「マスタ設定」シートと完全一致）
+  // ============================================================================
+  const MASTER_EQUIP = {
+    Mg: [
+      { name: "成形機", hint: "射出・可塑化部、型締・エジェクタ部、金型、本体制御・油圧" },
+      { name: "取出RB", hint: "走行・アーム駆動部、チャック・吸着パッド、空圧配管" },
+      { name: "スプレーRB", hint: "アーム駆動部、離型剤スプレーノズル、ポンプ・配管、タンク" },
+      { name: "インサート供給RB", hint: "アーム駆動部、把持チャック、位置決めセンサ" },
+      { name: "インサート供給機", hint: "パーツフィーダ、供給シュート、整列・切出し機構" },
+      { name: "セキ折り装置", hint: "ゲートカット・プレス機構、クランプ治具、スクラップ排出部" },
+      { name: "振動C/V", hint: "振動モーター・加振部、トラフ、防振ゴム" },
+      { name: "搬送C/V", hint: "コンベアベルト・チェーン、駆動モーター、ワーク検知センサ" },
+      { name: "刻印装置", hint: "刻印ヘッド（レーザー／打刻）、ワーク位置決め治具" },
+      { name: "温調機", hint: "循環ポンプ、ヒーター、温度センサ、媒体配管・カプラ" },
+      { name: "冷却装置", hint: "チラー本体、冷却水ポンプ、配管・流量計" },
+      { name: "集塵機", hint: "吸引ブロワ、ダクト・ダンパ、湿式処理部・水位センサ" },
+      { name: "ライン共通・付帯", hint: "安全柵・インターロック、工場エアー・電源、その他ライン全般" }
+    ],
+    IM: [
+      { name: "成形機", hint: "射出・可塑化部、型締・エジェクタ部、金型、本体制御・油圧" },
+      { name: "搬送RB", hint: "走行・アーム駆動部、チャック・吸着部、空圧配管" },
+      { name: "スカラRB", hint: "水平多関節アーム、Z軸・回転軸、インサート把持ハンド" },
+      { name: "パレット供給装置", hint: "パレットストッカ、リフタ・昇降機構、インデックス・搬送部" },
+      { name: "刻印装置", hint: "刻印ヘッド（レーザー／打刻）、ワーク位置決め治具" },
+      { name: "温調機", hint: "循環ポンプ、ヒーター、温度センサ、冷却水配管" },
+      { name: "集塵機", hint: "吸引ブロワ、フィルタ、ダクト・配管" },
+      { name: "材料乾燥装置", hint: "乾燥ホッパ、ヒーター・ブロワ、ローダ（材料吸引輸送）" },
+      { name: "ライン共通・付帯", hint: "安全柵・インターロック、工場エアー・電源、その他ライン全般" }
+    ]
+  };
+
+  const MASTER_FACTORS = [
+    { name: "機械故障", hint: "突発停止ロス：部品の破損・摩耗・折損など、部品交換や修理を伴う停止" },
+    { name: "電気・制御故障", hint: "突発停止ロス：センサ不具合、断線、PLC・ロボットアラームによる停止" },
+    { name: "チョコ停（詰まり・位置ずれ）", hint: "小停止ロス：部品交換なしでリセット・清掃・手直し復旧できる短時間停止" },
+    { name: "金型・治具トラブル", hint: "突発停止ロス：刃具折損・摩耗、型かじり、チャック爪・治具異常による停止" },
+    { name: "段取り替え・条件調整", hint: "切替ロス：品種切替、型替え、立ち上げ時の条件微調整・初回品確認" },
+    { name: "資材・前後工程待ち", hint: "外部・編成ロス：インサート・材料切れ、パレット・空箱待ちによる待機停止" }
+  ];
+
+  const STORAGE_KEY = "equip_stop_records_v1";
+  const RECORDER_KEY = "equip_stop_last_recorder_v1";
+  const RECORDER_LIST_KEY = "equip_stop_recorders_list_v1";
+
+  // ============================================================================
+  // 初期化
+  // ============================================================================
+  document.addEventListener("DOMContentLoaded", () => {
+    initFactors();
+    setDateOffset(0);
+    loadRecorderState();
+    updateStatsAndBadge();
+  });
+
+  function initFactors() {
+    const sel = document.getElementById("factor-name");
+    MASTER_FACTORS.forEach(f => {
+      const opt = document.createElement("option");
+      opt.value = f.name;
+      opt.textContent = f.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  function loadRecorderState() {
+    try {
+      const last = localStorage.getItem(RECORDER_KEY) || "";
+      if (last) {
+        document.getElementById("recorder").value = last;
+      }
+      const list = JSON.parse(localStorage.getItem(RECORDER_LIST_KEY) || "[]");
+      const dl = document.getElementById("recorder-history");
+      dl.innerHTML = "";
+      list.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        dl.appendChild(opt);
+      });
+    } catch (e) {
+      console.warn(e);
+    }
+  }
+
+  function saveRecorderName(name) {
+    try {
+      localStorage.setItem(RECORDER_KEY, name);
+      let list = JSON.parse(localStorage.getItem(RECORDER_LIST_KEY) || "[]");
+      if (!list.includes(name)) {
+        list.unshift(name);
+        list = list.slice(0, 15);
+        localStorage.setItem(RECORDER_LIST_KEY, JSON.stringify(list));
+      }
+      loadRecorderState();
+    } catch (e) {
+      console.warn(e);
+    }
+  }
+
+  // ============================================================================
+  // フォーム制御
+  // ============================================================================
+  function setDateOffset(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    document.getElementById("occur-date").value = `${yyyy}-${mm}-${dd}`;
+  }
+
+  function setNowTime(inputId) {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mi = String(now.getMinutes()).padStart(2, "0");
+    document.getElementById(inputId).value = `${hh}:${mi}`;
+    calcDuration();
+  }
+
+  function selectLine(lineName, preselectEquip = "") {
+    document.getElementById("line-name").value = lineName;
+    document.querySelectorAll(".line-btn").forEach(btn => {
+      btn.classList.toggle("selected", btn.dataset.line === lineName);
+    });
+
+    const group = lineName.startsWith("Mg") ? "Mg" : "IM";
+    const eqList = MASTER_EQUIP[group];
+    const sel = document.getElementById("equip-name");
+    sel.innerHTML = `<option value="">設備を選択してください（${group}系 ${eqList.length}項目）</option>`;
+    eqList.forEach(item => {
+      const opt = document.createElement("option");
+      opt.value = item.name;
+      opt.textContent = item.name;
+      sel.appendChild(opt);
+    });
+
+    if (preselectEquip) {
+      sel.value = preselectEquip;
+    }
+    updateEquipHint();
+  }
+
+  function updateEquipHint() {
+    const lineName = document.getElementById("line-name").value;
+    const eqName = document.getElementById("equip-name").value;
+    const hintEl = document.getElementById("equip-hint");
+    if (!lineName) {
+      hintEl.textContent = "ラインを選択すると該当設備（Mg系13種 / IM系9種）が表示されます。";
+      return;
+    }
+    const group = lineName.startsWith("Mg") ? "Mg" : "IM";
+    const found = MASTER_EQUIP[group].find(x => x.name === eqName);
+    hintEl.textContent = found ? `対象部位例：${found.hint}` : `${lineName}の設備を選択してください。`;
+  }
+
+  function updateFactorHint() {
+    const val = document.getElementById("factor-name").value;
+    const found = MASTER_FACTORS.find(x => x.name === val);
+    document.getElementById("factor-hint").textContent = found
+      ? found.hint
+      : "要因区分を選択すると記録基準の目安が表示されます。";
+  }
+
+  function computeMinutes(startStr, endStr) {
+    if (!startStr || !endStr) return 0;
+    const [sh, sm] = startStr.split(":").map(Number);
+    const [eh, em] = endStr.split(":").map(Number);
+    const startMin = sh * 60 + sm;
+    const endMin = eh * 60 + em;
+    let diff = endMin - startMin;
+    if (diff < 0) diff += 1440; // 日跨ぎ対応（Excel MOD(G-F,1)*1440 と同仕様）
+    return diff;
+  }
+
+  function calcDuration() {
+    const s = document.getElementById("start-time").value;
+    const e = document.getElementById("end-time").value;
+    const mins = computeMinutes(s, e);
+    document.getElementById("duration-text").textContent = `${mins} 分`;
+    return mins;
+  }
+
+  function appendDesc(phrase) {
+    const ta = document.getElementById("stop-desc");
+    const cur = ta.value.trim();
+    ta.value = cur ? `${cur} / ${phrase}` : phrase;
+    ta.focus();
+  }
+
+  // ============================================================================
+  // データ保存・編集・削除 (localStorage)
+  // ============================================================================
+  function getRecords() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveRecords(records) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    updateStatsAndBadge();
+  }
+
+  function handleSave(e) {
+    e.preventDefault();
+    const recorder = document.getElementById("recorder").value.trim();
+    const dateRaw = document.getElementById("occur-date").value;
+    const lineName = document.getElementById("line-name").value;
+    const equipName = document.getElementById("equip-name").value;
+    const factorName = document.getElementById("factor-name").value;
+    const startTime = document.getElementById("start-time").value;
+    const endTime = document.getElementById("end-time").value;
+    const desc = document.getElementById("stop-desc").value.trim();
+    const editId = document.getElementById("edit-id").value;
+
+    if (!lineName) {
+      showToast("ライン名（Mg1〜IM2）を選択してください");
+      return;
+    }
+
+    const durationMin = computeMinutes(startTime, endTime);
+    const records = getRecords();
+
+    if (editId) {
+      const idx = records.findIndex(r => r.id === editId);
+      if (idx !== -1) {
+        records[idx] = {
+          ...records[idx],
+          recorder,
+          date: dateRaw,
+          line: lineName,
+          equip: equipName,
+          factor: factorName,
+          start: startTime,
+          end: endTime,
+          minutes: durationMin,
+          desc,
+          exported: false // 編集した場合は未出力に戻す
+        };
+      }
+      saveRecords(records);
+      saveRecorderName(recorder);
+      cancelEdit(false);
+      showToast("記録を更新しました");
+      switchTab("list");
+    } else {
+      const newRec = {
+        id: "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        recorder,
+        date: dateRaw,
+        line: lineName,
+        equip: equipName,
+        factor: factorName,
+        start: startTime,
+        end: endTime,
+        minutes: durationMin,
+        desc,
+        exported: false,
+        createdAt: new Date().toISOString()
+      };
+      records.push(newRec);
+      saveRecords(records);
+      saveRecorderName(recorder);
+      resetFormKeepingContext(recorder, dateRaw, lineName);
+      showToast(`端末に保存しました（停止時間：${durationMin}分）`);
+    }
+  }
+
+  function resetFormKeepingContext(recorder, dateRaw, lineName) {
+    document.getElementById("stop-form").reset();
+    document.getElementById("edit-id").value = "";
+    document.getElementById("recorder").value = recorder;
+    document.getElementById("occur-date").value = dateRaw;
+    selectLine(lineName, "");
+    document.getElementById("factor-name").value = "";
+    updateFactorHint();
+    document.getElementById("duration-text").textContent = "0 分";
+  }
+
+  function startEdit(id) {
+    const records = getRecords();
+    const rec = records.find(r => r.id === id);
+    if (!rec) return;
+
+    document.getElementById("edit-id").value = rec.id;
+    document.getElementById("recorder").value = rec.recorder || "";
+    document.getElementById("occur-date").value = rec.date;
+    selectLine(rec.line, rec.equip);
+    document.getElementById("factor-name").value = rec.factor;
+    updateFactorHint();
+    document.getElementById("start-time").value = rec.start;
+    document.getElementById("end-time").value = rec.end;
+    calcDuration();
+    document.getElementById("stop-desc").value = rec.desc;
+
+    document.getElementById("edit-banner").style.display = "flex";
+    document.getElementById("submit-btn").textContent = "変更内容を更新保存する";
+    switchTab("input");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function cancelEdit(resetAll = true) {
+    document.getElementById("edit-id").value = "";
+    document.getElementById("edit-banner").style.display = "none";
+    document.getElementById("submit-btn").textContent = "この内容で端末に保存する";
+    if (resetAll) {
+      const curRec = document.getElementById("recorder").value;
+      const curDate = document.getElementById("occur-date").value;
+      const curLine = document.getElementById("line-name").value;
+      document.getElementById("stop-form").reset();
+      document.getElementById("recorder").value = curRec;
+      document.getElementById("occur-date").value = curDate;
+      if (curLine) selectLine(curLine, "");
+      document.getElementById("duration-text").textContent = "0 分";
+      updateFactorHint();
+    }
+  }
+
+  function deleteRecord(id) {
+    if (!confirm("この停止記録を削除しますか？")) return;
+    const records = getRecords().filter(r => r.id !== id);
+    saveRecords(records);
+    renderList();
+    showToast("1件削除しました");
+  }
+
+  function deleteExported() {
+    const records = getRecords();
+    const expCount = records.filter(r => r.exported).length;
+    if (expCount === 0) {
+      showToast("CSV出力済みのデータはありません");
+      return;
+    }
+    if (!confirm(`CSV出力済みの ${expCount} 件を端末から削除しますか？\n（未出力データは残ります）`)) return;
+    saveRecords(records.filter(r => !r.exported));
+    renderList();
+    showToast(`出力済み ${expCount} 件を削除しました`);
+  }
+
+  function deleteAll() {
+    const records = getRecords();
+    if (records.length === 0) {
+      showToast("削除するデータがありません");
+      return;
+    }
+    if (!confirm(`端末内の全 ${records.length} 件を削除しますか？\n※ この操作は元に戻せません。`)) return;
+    saveRecords([]);
+    renderList();
+    showToast("全データを削除しました");
+  }
+
+  // ============================================================================
+  // 一覧描画・統計
+  // ============================================================================
+  function switchTab(tabName) {
+    const isInput = tabName === "input";
+    document.getElementById("view-input").classList.toggle("hidden", !isInput);
+    document.getElementById("view-list").classList.toggle("hidden", isInput);
+    document.getElementById("tab-input").classList.toggle("active", isInput);
+    document.getElementById("tab-list").classList.toggle("active", !isInput);
+    if (!isInput) {
+      renderList();
+    }
+  }
+
+  function updateStatsAndBadge() {
+    const records = getRecords();
+    const unexp = records.filter(r => !r.exported).length;
+    const totalMin = records.reduce((acc, r) => acc + (Number(r.minutes) || 0), 0);
+
+    document.getElementById("unexported-badge").textContent = unexp;
+    document.getElementById("stat-total-cnt").textContent = `${records.length}件`;
+    document.getElementById("stat-unexp-cnt").textContent = `${unexp}件`;
+    document.getElementById("stat-total-min").textContent = `${totalMin}分`;
+  }
+
+  function formatSlashDate(isoDate) {
+    if (!isoDate) return "";
+    return isoDate.replace(/-/g, "/");
+  }
+
+  function escapeHTML(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderList() {
+    updateStatsAndBadge();
+    const filterLine = document.getElementById("filter-line").value;
+    let records = getRecords();
+    if (filterLine !== "ALL") {
+      records = records.filter(r => r.line === filterLine);
+    }
+
+    // 新しい順に並べて表示（CSV出力時は時系列順にソート）
+    const displayList = [...records].reverse();
+    const container = document.getElementById("log-list-container");
+
+    if (displayList.length === 0) {
+      container.innerHTML = `<div class="card" style="text-align:center; color:#64748B; padding:28px 16px;">該当する停止記録はありません</div>`;
+      return;
+    }
+
+    container.innerHTML = displayList.map(rec => {
+      const grpClass = rec.line.startsWith("Mg") ? "mg" : "im";
+      const statusHtml = rec.exported
+        ? `<span class="status-pill exported">CSV出力済</span>`
+        : `<span class="status-pill unexported">未出力</span>`;
+      return `
+        <div class="log-item ${grpClass}">
+          <div class="log-top">
+            <span class="log-meta">${escapeHTML(formatSlashDate(rec.date))}　${escapeHTML(rec.start)}〜${escapeHTML(rec.end)}（<strong>${rec.minutes}分</strong>）</span>
+            ${statusHtml}
+          </div>
+          <div class="log-title">${escapeHTML(rec.line)} ｜ ${escapeHTML(rec.equip)}</div>
+          <div class="log-factor">${escapeHTML(rec.factor)}</div>
+          <div class="log-desc">${escapeHTML(rec.desc)}</div>
+          <div class="log-footer">
+            <span>記録者：<strong>${escapeHTML(rec.recorder || "未記入")}</strong></span>
+            <div class="log-actions">
+              <button type="button" class="mini-btn" onclick="startEdit('${rec.id}')">編集</button>
+              <button type="button" class="mini-btn del" onclick="deleteRecord('${rec.id}')">削除</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // ============================================================================
+  // CSV生成・ダウンロード・クリップボード・メール連携
+  // ============================================================================
+  function buildCSVContent(targetRecords) {
+    // 発生日・開始時刻の昇順に整列（Excel貼り付け時に見やすくするため）
+    const sorted = [...targetRecords].sort((a, b) => {
+      const ka = `${a.date} ${a.start}`;
+      const kb = `${b.date} ${b.start}`;
+      return ka.localeCompare(kb);
+    });
+
+    const headers = [
+      "発生日",
+      "ライン名",
+      "設備（ユニット）名",
+      "停止要因区分",
+      "開始時刻",
+      "復旧時刻",
+      "停止時間(分)",
+      "停止内容（現象・アラーム）",
+      "記録者"
+    ];
+
+    const csvEscape = (val) => {
+      const s = String(val ?? "");
+      if (/[",\r\n]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+      return s;
+    };
+
+    const lines = [headers.map(csvEscape).join(",")];
+    sorted.forEach(r => {
+      const row = [
+        formatSlashDate(r.date),
+        r.line,
+        r.equip,
+        r.factor,
+        r.start,
+        r.end,
+        r.minutes,
+        r.desc,
+        r.recorder || ""
+      ];
+      lines.push(row.map(csvEscape).join(","));
+    });
+
+    return lines.join("\r\n");
+  }
+
+  function exportCSV(unexportedOnly) {
+    const allRecords = getRecords();
+    const target = unexportedOnly ? allRecords.filter(r => !r.exported) : allRecords;
+
+    if (target.length === 0) {
+      showToast(unexportedOnly ? "未出力のデータがありません" : "保存されているデータがありません");
+      return;
+    }
+
+    const csvText = buildCSVContent(target);
+    // Excelでの文字化け防止のため UTF-8 BOM (\uFEFF) を付与
+    const bom = new Uint8Array([0xEF, 0xBB, 0xBF]);
+    const blob = new Blob([bom, csvText], { type: "text/csv;charset=utf-8;" });
+
+    const now = new Date();
+    const ymd = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+    const recorders = [...new Set(target.map(r => r.recorder).filter(Boolean))];
+    const suffix = recorders.length === 1 ? `_${recorders[0]}` : "";
+    const filename = `設備停止記録_${ymd}${suffix}.csv`;
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    // 出力済みフラグを更新
+    const targetIds = new Set(target.map(r => r.id));
+    const updated = allRecords.map(r => targetIds.has(r.id) ? { ...r, exported: true } : r);
+    saveRecords(updated);
+    renderList();
+
+    showToast(`${filename}（${target.length}件）を出力しました`);
+  }
+
+  async function copyCSVToClipboard() {
+    const records = getRecords();
+    if (records.length === 0) {
+      showToast("コピーするデータがありません");
+      return;
+    }
+    const csvText = buildCSVContent(records);
+    try {
+      await navigator.clipboard.writeText(csvText);
+      showToast(`全${records.length}件のCSVテキストをコピーしました`);
+    } catch (e) {
+      showToast("クリップボードへのコピーに失敗しました");
+    }
+  }
+
+  function openMailApp() {
+    const records = getRecords();
+    if (records.length === 0) {
+      showToast("送信する記録データがありません");
+      return;
+    }
+    const now = new Date();
+    const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}`;
+    const totalMin = records.reduce((s, r) => s + (Number(r.minutes) || 0), 0);
+    const recorder = document.getElementById("recorder").value.trim() || (records[records.length - 1].recorder || "");
+
+    const subject = encodeURIComponent(`【設備停止記録】${dateStr}（${records.length}件・計${totalMin}分）${recorder ? " " + recorder : ""}`);
+    const bodyLines = [
+      "お疲れ様です。",
+      `${dateStr} 時点の設備停止記録CSVを送付します。`,
+      `（件数：${records.length}件 / 合計停止時間：${totalMin}分）`,
+      "",
+      "※ ダウンロードしたCSVファイルをこのメールに添付して送信してください。"
+    ];
+    const body = encodeURIComponent(bodyLines.join("\n"));
+    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+  }
+
+  function toggleHelp(open) {
+    document.getElementById("help-modal").classList.toggle("open", open);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+</script>
+</body>
+</html>
